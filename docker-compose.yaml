@@ -1,0 +1,95 @@
+services:
+  mariadb-master:
+    image: mariadb:lts-noble
+    container_name: mariadb-master
+    hostname: mariadb-master
+    environment:
+      MARIADB_ROOT_PASSWORD: secret
+      TZ: Asia/Jakarta
+    volumes:
+      - ./conf/master.cnf:/etc/mysql/conf.d/master.cnf:ro   # <-- ro avoids “world-writable ignored”
+      - ./data/db-master-data:/var/lib/mysql
+    ports:
+      - "3386:3306"
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "-uroot", "-psecret", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+    networks:
+      - mariadb-master-slave-network
+
+  mariadb-slave1:
+    image: mariadb:lts-noble
+    container_name: mariadb-slave1
+    hostname: mariadb-slave1
+    environment:
+      MARIADB_ROOT_PASSWORD: secret
+      TZ: Asia/Jakarta
+    volumes:
+      - ./conf/slave1.cnf:/etc/mysql/conf.d/slave.cnf:ro
+      - ./data/db-slave1-data:/var/lib/mysql
+    ports:
+      - "3387:3306"
+    depends_on:
+      - mariadb-master
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "-uroot", "-psecret", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+    networks:
+      - mariadb-master-slave-network
+
+  mariadb-slave2:
+    image: mariadb:lts-noble
+    container_name: mariadb-slave2
+    hostname: mariadb-slave2
+    environment:
+      MARIADB_ROOT_PASSWORD: secret
+      TZ: Asia/Jakarta
+    volumes:
+      - ./conf/slave2.cnf:/etc/mysql/conf.d/slave.cnf:ro
+      - ./data/db-slave2-data:/var/lib/mysql
+    ports:
+      - "3388:3306"
+    depends_on:
+      - mariadb-master
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "-uroot", "-psecret", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+    networks:
+      - mariadb-master-slave-network
+
+  mariadb-slave3:
+    image: mariadb:lts-noble
+    container_name: mariadb-slave3
+    hostname: mariadb-slave3
+    environment:
+      MARIADB_ROOT_PASSWORD: secret
+      TZ: Asia/Jakarta
+    volumes:
+      - ./conf/slave3.cnf:/etc/mysql/conf.d/slave.cnf:ro
+      - ./data/db-slave3-data:/var/lib/mysql
+    ports:
+      - "3389:3306"
+    depends_on:
+      - mariadb-master
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "-uroot", "-psecret", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+    networks:
+      - mariadb-master-slave-network
+
+networks:
+  mariadb-master-slave-network:
+    name: mariadb-master-slave-network
+    driver: bridge
